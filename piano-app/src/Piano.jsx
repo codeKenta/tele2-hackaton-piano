@@ -4,7 +4,9 @@ import './Piano.css';
 const Piano = () => {
   const [pressedKeys, setPressedKeys] = useState(new Set());
   const [highlightedKey, setHighlightedKey] = useState(null);
+  const [selectedCategory, setSelectedCategory] = useState('Simple');
   const [selectedSong, setSelectedSong] = useState(null);
+  const [selectedSound, setSelectedSound] = useState('Classic');
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentNoteIndex, setCurrentNoteIndex] = useState(0);
   const audioContextRef = useRef(null);
@@ -44,12 +46,13 @@ const Piano = () => {
     { note: 'E2', frequency: 659.25, type: 'white', key: ';' },
   ];
 
-  // Song library - each note has { note: string, duration: ms }
-  const songs = {
-    'jingle-bells': {
-      name: 'Jingle Bells',
-      notes: [
-        { note: 'E', duration: 400 },
+  // Song library organized by categories
+  const songCategories = {
+    'Simple': {
+      'jingle-bells': {
+        name: 'Jingle Bells',
+        notes: [
+          { note: 'E', duration: 400 },
         { note: 'E', duration: 400 },
         { note: 'E', duration: 800 },
         { note: 'E', duration: 400 },
@@ -73,13 +76,13 @@ const Piano = () => {
         { note: 'D', duration: 400 },
         { note: 'E', duration: 400 },
         { note: 'D', duration: 800 },
-        { note: 'G', duration: 800 },
-      ]
-    },
-    'mary-had-a-little-lamb': {
-      name: 'Mary Had a Little Lamb',
-      notes: [
-        { note: 'E', duration: 400 },
+          { note: 'G', duration: 800 },
+        ]
+      },
+      'mary-had-a-little-lamb': {
+        name: 'Mary Had a Little Lamb',
+        notes: [
+          { note: 'E', duration: 400 },
         { note: 'D', duration: 400 },
         { note: 'C', duration: 400 },
         { note: 'D', duration: 400 },
@@ -91,35 +94,117 @@ const Piano = () => {
         { note: 'D', duration: 800 },
         { note: 'E', duration: 400 },
         { note: 'G', duration: 400 },
+          { note: 'G', duration: 800 },
+        ]
+      },
+      'twinkle-twinkle': {
+        name: 'Twinkle Twinkle Little Star',
+        notes: [
+          { note: 'C', duration: 400 },
+        { note: 'C', duration: 400 },
+        { note: 'G', duration: 400 },
+        { note: 'G', duration: 400 },
+        { note: 'A', duration: 400 },
+        { note: 'A', duration: 400 },
         { note: 'G', duration: 800 },
-      ]
+        { note: 'F', duration: 400 },
+        { note: 'F', duration: 400 },
+        { note: 'E', duration: 400 },
+        { note: 'E', duration: 400 },
+        { note: 'D', duration: 400 },
+        { note: 'D', duration: 400 },
+          { note: 'C', duration: 800 },
+        ]
+      }
     },
-    'twinkle-twinkle': {
-      name: 'Twinkle Twinkle Little Star',
-      notes: [
-        { note: 'C', duration: 400 },
-        { note: 'C', duration: 400 },
-        { note: 'G', duration: 400 },
-        { note: 'G', duration: 400 },
-        { note: 'A', duration: 400 },
-        { note: 'A', duration: 400 },
-        { note: 'G', duration: 800 },
-        { note: 'F', duration: 400 },
-        { note: 'F', duration: 400 },
-        { note: 'E', duration: 400 },
-        { note: 'E', duration: 400 },
-        { note: 'D', duration: 400 },
-        { note: 'D', duration: 400 },
-        { note: 'C', duration: 800 },
-      ]
+    'Classic': {
+      'fur-elise': {
+        name: 'Für Elise',
+        notes: [
+          // Opening theme of Für Elise
+          { note: 'E', duration: 300 },
+          { note: 'D#', duration: 300 },
+          { note: 'E', duration: 300 },
+          { note: 'D#', duration: 300 },
+          { note: 'E', duration: 300 },
+          { note: 'B', duration: 300 },
+          { note: 'D', duration: 300 },
+          { note: 'C', duration: 300 },
+          { note: 'A', duration: 600 },
+          { note: 'C', duration: 300 },
+          { note: 'E', duration: 300 },
+          { note: 'A', duration: 300 },
+          { note: 'B', duration: 600 },
+          { note: 'E', duration: 300 },
+          { note: 'G#', duration: 300 },
+          { note: 'B', duration: 300 },
+          { note: 'C2', duration: 600 },
+          { note: 'E', duration: 300 },
+          { note: 'E', duration: 300 },
+          { note: 'D#', duration: 300 },
+          { note: 'E', duration: 300 },
+          { note: 'D#', duration: 300 },
+          { note: 'E', duration: 300 },
+          { note: 'B', duration: 300 },
+          { note: 'D', duration: 300 },
+          { note: 'C', duration: 300 },
+          { note: 'A', duration: 600 },
+        ]
+      }
     }
   };
 
-  // Play a note using Web Audio API
+  // Sound profiles for different instruments
+  const soundProfiles = {
+    'Classic': {
+      type: 'sine',
+      gain: 0.3,
+      attack: 0.01,
+      decay: 0.1,
+      sustain: 0.3,
+      release: 0.3
+    },
+    'Power Metal': {
+      type: 'square',
+      gain: 0.2,
+      attack: 0.005,
+      decay: 0.05,
+      sustain: 0.4,
+      release: 0.1
+    },
+    'Ambient Dream': {
+      type: 'triangle',
+      gain: 0.25,
+      attack: 0.3,
+      decay: 0.2,
+      sustain: 0.6,
+      release: 0.8
+    },
+    'Bluegrass Organ': {
+      type: 'sawtooth',
+      gain: 0.2,
+      attack: 0.01,
+      decay: 0.05,
+      sustain: 0.7,
+      release: 0.2
+    },
+    'Kraftwerk Synth': {
+      type: 'square',
+      gain: 0.25,
+      attack: 0.02,
+      decay: 0.1,
+      sustain: 0.5,
+      release: 0.15
+    }
+  };
+
+  // Play a note using Web Audio API with different sound profiles
   const playNote = (frequency, duration = 1) => {
     if (!audioContextRef.current) return;
 
     const context = audioContextRef.current;
+    const profile = soundProfiles[selectedSound];
+    
     const oscillator = context.createOscillator();
     const gainNode = context.createGain();
 
@@ -127,13 +212,22 @@ const Piano = () => {
     gainNode.connect(context.destination);
 
     oscillator.frequency.value = frequency;
-    oscillator.type = 'sine';
+    oscillator.type = profile.type;
 
-    gainNode.gain.setValueAtTime(0.3, context.currentTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.01, context.currentTime + duration);
+    // ADSR envelope
+    const now = context.currentTime;
+    const attackTime = now + profile.attack;
+    const decayTime = attackTime + profile.decay;
+    const releaseTime = now + duration - profile.release;
+    
+    gainNode.gain.setValueAtTime(0, now);
+    gainNode.gain.linearRampToValueAtTime(profile.gain, attackTime);
+    gainNode.gain.linearRampToValueAtTime(profile.gain * profile.sustain, decayTime);
+    gainNode.gain.setValueAtTime(profile.gain * profile.sustain, releaseTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.01, releaseTime + profile.release);
 
-    oscillator.start(context.currentTime);
-    oscillator.stop(context.currentTime + duration);
+    oscillator.start(now);
+    oscillator.stop(releaseTime + profile.release);
   };
 
   // Handle mouse/touch press
@@ -183,14 +277,22 @@ const Piano = () => {
 
   // Play song track
   const playSongNote = (noteIndex) => {
-    if (!selectedSong || noteIndex >= songs[selectedSong].notes.length) {
+    if (!selectedSong || !selectedCategory) {
       setIsPlaying(false);
       setHighlightedKey(null);
       setCurrentNoteIndex(0);
       return;
     }
 
-    const songNote = songs[selectedSong].notes[noteIndex];
+    const currentSong = songCategories[selectedCategory][selectedSong];
+    if (!currentSong || noteIndex >= currentSong.notes.length) {
+      setIsPlaying(false);
+      setHighlightedKey(null);
+      setCurrentNoteIndex(0);
+      return;
+    }
+
+    const songNote = currentSong.notes[noteIndex];
     const keyData = keys.find(k => k.note === songNote.note);
     
     if (keyData) {
@@ -244,11 +346,46 @@ const Piano = () => {
         Click the keys or use your keyboard to play!
       </p>
       
+      {/* Sound Selection */}
+      <div className="sound-selector">
+        <h2>Piano Sound</h2>
+        <div className="sound-buttons">
+          {Object.keys(soundProfiles).map((sound) => (
+            <button
+              key={sound}
+              className={`sound-button ${selectedSound === sound ? 'selected' : ''}`}
+              onClick={() => setSelectedSound(sound)}
+            >
+              {sound}
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* Song Selection */}
       <div className="song-selector">
         <h2>Learn to Play</h2>
+        
+        {/* Category Tabs */}
+        <div className="category-tabs">
+          {Object.keys(songCategories).map((category) => (
+            <button
+              key={category}
+              className={`category-tab ${selectedCategory === category ? 'active' : ''}`}
+              onClick={() => {
+                handleStopSong();
+                setSelectedCategory(category);
+                setSelectedSong(null);
+              }}
+            >
+              {category}
+            </button>
+          ))}
+        </div>
+
+        {/* Song List */}
         <div className="song-list">
-          {Object.entries(songs).map(([key, song]) => (
+          {selectedCategory && Object.entries(songCategories[selectedCategory]).map(([key, song]) => (
             <button
               key={key}
               className={`song-button ${selectedSong === key ? 'selected' : ''}`}
@@ -278,9 +415,9 @@ const Piano = () => {
             >
               ■ Stop
             </button>
-            {isPlaying && (
+            {isPlaying && selectedCategory && selectedSong && (
               <span className="progress">
-                Note {currentNoteIndex + 1} / {songs[selectedSong].notes.length}
+                Note {currentNoteIndex + 1} / {songCategories[selectedCategory][selectedSong].notes.length}
               </span>
             )}
           </div>

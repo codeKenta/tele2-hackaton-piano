@@ -32,6 +32,52 @@ h1 {
   backdrop-filter: blur(10px);
 }
 
+/* Sound Selector Styles */
+.sound-selector {
+  background: white;
+  padding: 25px;
+  border-radius: 15px;
+  margin-bottom: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  max-width: 700px;
+}
+
+.sound-selector h2 {
+  color: #764ba2;
+  margin-bottom: 15px;
+  font-size: 1.3em;
+}
+
+.sound-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.sound-button {
+  padding: 10px 18px;
+  border: 2px solid #764ba2;
+  background: white;
+  color: #764ba2;
+  border-radius: 8px;
+  font-size: 0.95em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.sound-button:hover {
+  background: #f5f0ff;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(118, 75, 162, 0.2);
+}
+
+.sound-button.selected {
+  background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(118, 75, 162, 0.4);
+}
+
 /* Song Selector Styles */
 .song-selector {
   background: white;
@@ -46,6 +92,38 @@ h1 {
   color: #667eea;
   margin-bottom: 15px;
   font-size: 1.5em;
+}
+
+.category-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  border-bottom: 2px solid #e0e0e0;
+}
+
+.category-tab {
+  padding: 12px 24px;
+  border: none;
+  background: transparent;
+  color: #666;
+  font-size: 1em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border-bottom: 3px solid transparent;
+  position: relative;
+  bottom: -2px;
+}
+
+.category-tab:hover {
+  color: #667eea;
+  background: rgba(102, 126, 234, 0.05);
+}
+
+.category-tab.active {
+  color: #667eea;
+  border-bottom-color: #667eea;
+  background: rgba(102, 126, 234, 0.1);
 }
 
 .song-list {
