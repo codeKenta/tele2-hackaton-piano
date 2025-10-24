@@ -32,6 +32,100 @@ h1 {
   backdrop-filter: blur(10px);
 }
 
+/* Song Selector Styles */
+.song-selector {
+  background: white;
+  padding: 25px;
+  border-radius: 15px;
+  margin-bottom: 30px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  max-width: 700px;
+}
+
+.song-selector h2 {
+  color: #667eea;
+  margin-bottom: 15px;
+  font-size: 1.5em;
+}
+
+.song-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.song-button {
+  padding: 12px 20px;
+  border: 2px solid #667eea;
+  background: white;
+  color: #667eea;
+  border-radius: 8px;
+  font-size: 1em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.song-button:hover {
+  background: #f0f0ff;
+  transform: translateY(-2px);
+}
+
+.song-button.selected {
+  background: #667eea;
+  color: white;
+}
+
+.song-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 15px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.control-button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 1em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.control-button.play {
+  background: #4caf50;
+  color: white;
+}
+
+.control-button.play:hover:not(:disabled) {
+  background: #45a049;
+  transform: scale(1.05);
+}
+
+.control-button.stop {
+  background: #f44336;
+  color: white;
+}
+
+.control-button.stop:hover:not(:disabled) {
+  background: #da190b;
+  transform: scale(1.05);
+}
+
+.control-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.progress {
+  margin-left: auto;
+  color: #667eea;
+  font-weight: 600;
+}
+
 .piano {
   display: flex;
   position: relative;
@@ -68,6 +162,12 @@ h1 {
   box-shadow: 0 2px 3px rgba(0, 0, 0, 0.3);
 }
 
+.key.white.highlighted {
+  background: linear-gradient(to bottom, #ffeb3b 0%, #ffd54f 100%);
+  box-shadow: 0 0 20px rgba(255, 235, 59, 0.8);
+  animation: pulse 0.3s ease-in-out;
+}
+
 .key.black {
   width: 40px;
   height: 160px;
@@ -96,6 +196,21 @@ h1 {
   background: linear-gradient(to bottom, #111 0%, #000 100%);
   transform: translateY(2px);
   box-shadow: 0 2px 3px rgba(0, 0, 0, 0.5);
+}
+
+.key.black.highlighted {
+  background: linear-gradient(to bottom, #ffd54f 0%, #ffb300 100%);
+  box-shadow: 0 0 20px rgba(255, 235, 59, 0.8);
+  animation: pulse 0.3s ease-in-out;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
 }
 
 .key-label {

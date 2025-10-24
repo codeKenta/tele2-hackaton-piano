@@ -3,7 +3,12 @@ import './Piano.css';
 
 const Piano = () => {
   const [pressedKeys, setPressedKeys] = useState(new Set());
+  const [highlightedKey, setHighlightedKey] = useState(null);
+  const [selectedSong, setSelectedSong] = useState(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [currentNoteIndex, setCurrentNoteIndex] = useState(0);
   const audioContextRef = useRef(null);
+  const timeoutRef = useRef(null);
 
   // Initialize Audio Context
   useEffect(() => {
@@ -39,8 +44,79 @@ const Piano = () => {
     { note: 'E2', frequency: 659.25, type: 'white', key: ';' },
   ];
 
+  // Song library - each note has { note: string, duration: ms }
+  const songs = {
+    'jingle-bells': {
+      name: 'Jingle Bells',
+      notes: [
+        { note: 'E', duration: 400 },
+        { note: 'E', duration: 400 },
+        { note: 'E', duration: 800 },
+        { note: 'E', duration: 400 },
+        { note: 'E', duration: 400 },
+        { note: 'E', duration: 800 },
+        { note: 'E', duration: 400 },
+        { note: 'G', duration: 400 },
+        { note: 'C', duration: 400 },
+        { note: 'D', duration: 400 },
+        { note: 'E', duration: 1200 },
+        { note: 'F', duration: 400 },
+        { note: 'F', duration: 400 },
+        { note: 'F', duration: 400 },
+        { note: 'F', duration: 400 },
+        { note: 'F', duration: 400 },
+        { note: 'E', duration: 400 },
+        { note: 'E', duration: 400 },
+        { note: 'E', duration: 400 },
+        { note: 'E', duration: 400 },
+        { note: 'D', duration: 400 },
+        { note: 'D', duration: 400 },
+        { note: 'E', duration: 400 },
+        { note: 'D', duration: 800 },
+        { note: 'G', duration: 800 },
+      ]
+    },
+    'mary-had-a-little-lamb': {
+      name: 'Mary Had a Little Lamb',
+      notes: [
+        { note: 'E', duration: 400 },
+        { note: 'D', duration: 400 },
+        { note: 'C', duration: 400 },
+        { note: 'D', duration: 400 },
+        { note: 'E', duration: 400 },
+        { note: 'E', duration: 400 },
+        { note: 'E', duration: 800 },
+        { note: 'D', duration: 400 },
+        { note: 'D', duration: 400 },
+        { note: 'D', duration: 800 },
+        { note: 'E', duration: 400 },
+        { note: 'G', duration: 400 },
+        { note: 'G', duration: 800 },
+      ]
+    },
+    'twinkle-twinkle': {
+      name: 'Twinkle Twinkle Little Star',
+      notes: [
+        { note: 'C', duration: 400 },
+        { note: 'C', duration: 400 },
+        { note: 'G', duration: 400 },
+        { note: 'G', duration: 400 },
+        { note: 'A', duration: 400 },
+        { note: 'A', duration: 400 },
+        { note: 'G', duration: 800 },
+        { note: 'F', duration: 400 },
+        { note: 'F', duration: 400 },
+        { note: 'E', duration: 400 },
+        { note: 'E', duration: 400 },
+        { note: 'D', duration: 400 },
+        { note: 'D', duration: 400 },
+        { note: 'C', duration: 800 },
+      ]
+    }
+  };
+
   // Play a note using Web Audio API
-  const playNote = (frequency) => {
+  const playNote = (frequency, duration = 1) => {
     if (!audioContextRef.current) return;
 
     const context = audioContextRef.current;
@@ -54,10 +130,10 @@ const Piano = () => {
     oscillator.type = 'sine';
 
     gainNode.gain.setValueAtTime(0.3, context.currentTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.01, context.currentTime + 1);
+    gainNode.gain.exponentialRampToValueAtTime(0.01, context.currentTime + duration);
 
     oscillator.start(context.currentTime);
-    oscillator.stop(context.currentTime + 1);
+    oscillator.stop(context.currentTime + duration);
   };
 
   // Handle mouse/touch press
@@ -105,12 +181,112 @@ const Piano = () => {
     };
   }, [pressedKeys]);
 
+  // Play song track
+  const playSongNote = (noteIndex) => {
+    if (!selectedSong || noteIndex >= songs[selectedSong].notes.length) {
+      setIsPlaying(false);
+      setHighlightedKey(null);
+      setCurrentNoteIndex(0);
+      return;
+    }
+
+    const songNote = songs[selectedSong].notes[noteIndex];
+    const keyData = keys.find(k => k.note === songNote.note);
+    
+    if (keyData) {
+      setHighlightedKey(songNote.note);
+      playNote(keyData.frequency, songNote.duration / 1000);
+      
+      timeoutRef.current = setTimeout(() => {
+        setHighlightedKey(null);
+        const nextIndex = noteIndex + 1;
+        setCurrentNoteIndex(nextIndex);
+        
+        // Short pause between notes
+        setTimeout(() => {
+          playSongNote(nextIndex);
+        }, 100);
+      }, songNote.duration);
+    }
+  };
+
+  // Start playing the selected song
+  const handlePlaySong = () => {
+    if (!selectedSong) return;
+    setIsPlaying(true);
+    setCurrentNoteIndex(0);
+    playSongNote(0);
+  };
+
+  // Stop playing
+  const handleStopSong = () => {
+    setIsPlaying(false);
+    setHighlightedKey(null);
+    setCurrentNoteIndex(0);
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+    }
+  };
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+    };
+  }, []);
+
   return (
     <div className="piano-container">
       <h1>Virtual Piano</h1>
       <p className="instructions">
         Click the keys or use your keyboard to play!
       </p>
+      
+      {/* Song Selection */}
+      <div className="song-selector">
+        <h2>Learn to Play</h2>
+        <div className="song-list">
+          {Object.entries(songs).map(([key, song]) => (
+            <button
+              key={key}
+              className={`song-button ${selectedSong === key ? 'selected' : ''}`}
+              onClick={() => {
+                handleStopSong();
+                setSelectedSong(key);
+              }}
+            >
+              {song.name}
+            </button>
+          ))}
+        </div>
+        
+        {selectedSong && (
+          <div className="song-controls">
+            <button
+              className="control-button play"
+              onClick={handlePlaySong}
+              disabled={isPlaying}
+            >
+              ▶ Play
+            </button>
+            <button
+              className="control-button stop"
+              onClick={handleStopSong}
+              disabled={!isPlaying}
+            >
+              ■ Stop
+            </button>
+            {isPlaying && (
+              <span className="progress">
+                Note {currentNoteIndex + 1} / {songs[selectedSong].notes.length}
+              </span>
+            )}
+          </div>
+        )}
+      </div>
+
       <div className="keyboard-hint">
         <span>Keys: A S D F G H J K L ; (white) | W E T Y U O P (black)</span>
       </div>
@@ -119,7 +295,9 @@ const Piano = () => {
         {keys.map((key, index) => (
           <div
             key={index}
-            className={`key ${key.type} ${pressedKeys.has(key.note) ? 'pressed' : ''}`}
+            className={`key ${key.type} ${
+              pressedKeys.has(key.note) ? 'pressed' : ''
+            } ${highlightedKey === key.note ? 'highlighted' : ''}`}
             onMouseDown={() => handleKeyPress(key.frequency, key.note)}
             onMouseUp={() => handleKeyRelease(key.note)}
             onMouseLeave={() => handleKeyRelease(key.note)}
